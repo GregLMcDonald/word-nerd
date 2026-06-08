@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Word Nerd — offline dictionary &amp; flashcards</title>
+    <meta
+      name="description"
+      content="An offline-capable dictionary with spaced-repetition flashcards. Data from Wordset (Princeton WordNet)."
+    />
+
+    <!-- All paths are RELATIVE so the app works under a GitHub Pages project subpath. -->
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/icon-192.png" type="image/png" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <link rel="stylesheet" href="styles.css" />
+
+    <!-- Theme color follows the active theme; updated by app.js. -->
+    <meta name="theme-color" content="#2563eb" />
+
+    <!--
+      Set the theme BEFORE first paint to avoid a flash of the wrong theme.
+      Reads the persisted choice, else falls back to the OS preference.
+    -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("wordnerd.theme");
+          var theme =
+            saved ||
+            (window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light");
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (e) {
+          /* localStorage may be unavailable; default stays "light". */
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="brand" href="#/search" aria-label="Word Nerd home">
+          <img class="brand__icon" src="icons/icon-192.png" alt="" width="32" height="32" />
+          <span class="brand__name">Word Nerd</span>
+        </a>
+
+        <nav class="main-nav" aria-label="Primary">
+          <a class="main-nav__link" href="#/search" data-route="search">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z" />
+            </svg>
+            <span>Search</span>
+          </a>
+          <a class="main-nav__link" href="#/cards" data-route="cards">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M3 5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v1H5v11a2 2 0 0 1-2-2V5zm4 4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9z" />
+            </svg>
+            <span>Flashcards</span>
+          </a>
+          <a class="main-nav__link" href="#/review" data-route="review">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z" />
+            </svg>
+            <span>Review</span>
+            <span class="due-badge" id="due-badge" hidden>0</span>
+          </a>
+        </nav>
+
+        <button
+          type="button"
+          class="theme-toggle"
+          id="theme-toggle"
+          aria-pressed="false"
+          aria-label="Switch to dark theme"
+          title="Toggle theme"
+        >
+          <svg class="icon icon--sun" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0V3a1 1 0 0 1 1-1zm0 16a1 1 0 0 1 1 1v2a1 1 0 1 1-2 0v-2a1 1 0 0 1 1-1zM4.22 4.22a1 1 0 0 1 1.42 0l1.42 1.42a1 1 0 0 1-1.42 1.42L4.22 5.64a1 1 0 0 1 0-1.42zm12.72 12.72a1 1 0 0 1 1.42 0l1.42 1.42a1 1 0 0 1-1.42 1.42l-1.42-1.42a1 1 0 0 1 0-1.42zM2 12a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2H3a1 1 0 0 1-1-1zm16 0a1 1 0 0 1 1-1h2a1 1 0 1 1 0 2h-2a1 1 0 0 1-1-1zM4.22 19.78a1 1 0 0 1 0-1.42l1.42-1.42a1 1 0 0 1 1.42 1.42l-1.42 1.42a1 1 0 0 1-1.42 0zM16.94 7.06a1 1 0 0 1 0-1.42l1.42-1.42a1 1 0 1 1 1.42 1.42l-1.42 1.42a1 1 0 0 1-1.42 0z" />
+          </svg>
+          <svg class="icon icon--moon" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M12.34 2.02a1 1 0 0 0-1.1 1.32 7 7 0 0 1-8.94 8.94 1 1 0 0 0-1.32 1.1A10 10 0 1 0 12.34 2.02z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <!-- Loading state shown until dictionary.json is parsed. -->
+      <p id="loading" class="loading" role="status">Loading dictionary…</p>
+
+      <!-- ============================ SEARCH ============================ -->
+      <section id="view-search" class="view" aria-labelledby="search-heading" hidden>
+        <h1 id="search-heading" class="view__title">Dictionary</h1>
+
+        <form class="search" id="search-form" role="search" autocomplete="off">
+          <label class="search__label" for="search-input">Search for a word</label>
+          <div class="search__field">
+            <svg class="icon search__icon" aria-hidden="true" viewBox="0 0 24 24">
+              <path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z" />
+            </svg>
+            <input
+              type="search"
+              id="search-input"
+              class="search__input"
+              placeholder="e.g. serendipity"
+              enterkeyhint="search"
+              spellcheck="false"
+              aria-describedby="result-status"
+            />
+          </div>
+        </form>
+
+        <p id="result-status" class="result-status" role="status" aria-live="polite"></p>
+
+        <div class="results-layout">
+          <!-- Primary definition (best match). -->
+          <article id="definition" class="definition" aria-live="polite"></article>
+
+          <!-- Other matches. -->
+          <nav id="match-list" class="match-list" aria-label="Other matches" hidden></nav>
+        </div>
+      </section>
+
+      <!-- ========================== FLASHCARDS ========================== -->
+      <section id="view-cards" class="view" aria-labelledby="cards-heading" hidden>
+        <h1 id="cards-heading" class="view__title">Flashcards</h1>
+        <p id="cards-summary" class="cards-summary" role="status" aria-live="polite"></p>
+        <ul id="cards-list" class="cards-list"></ul>
+        <p id="cards-empty" class="empty" hidden>
+          No flashcards yet. Search for a word and choose
+          <strong>Add to flashcards</strong> to start a deck.
+        </p>
+      </section>
+
+      <!-- ============================ REVIEW ============================ -->
+      <section id="view-review" class="view" aria-labelledby="review-heading" hidden>
+        <h1 id="review-heading" class="view__title">Review</h1>
+
+        <p id="review-empty" class="empty" hidden>
+          Nothing due right now. Add cards or come back later.
+        </p>
+
+        <div id="review-area" class="review" hidden>
+          <p class="review__progress" id="review-progress" role="status" aria-live="polite"></p>
+
+          <div class="card" aria-labelledby="review-word">
+            <p class="card__hint">Recall the definition, then reveal the answer.</p>
+            <h2 class="card__word" id="review-word"></h2>
+
+            <div class="card__answer" id="review-answer" hidden></div>
+
+            <div class="card__actions">
+              <button type="button" class="btn btn--primary" id="show-answer">
+                Show answer <kbd>Space</kbd>
+              </button>
+
+              <div class="rating" id="rating" hidden role="group" aria-label="Rate your recall">
+                <button type="button" class="btn rating__btn rating__again" data-q="2">
+                  Again <kbd>1</kbd>
+                </button>
+                <button type="button" class="btn rating__btn rating__hard" data-q="3">
+                  Hard <kbd>2</kbd>
+                </button>
+                <button type="button" class="btn rating__btn rating__good" data-q="4">
+                  Good <kbd>3</kbd>
+                </button>
+                <button type="button" class="btn rating__btn rating__easy" data-q="5">
+                  Easy <kbd>4</kbd>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p id="review-feedback" class="visually-hidden" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        Definitions from the
+        <a href="https://github.com/wordset/wordset-dictionary" rel="noopener">Wordset Dictionary</a>,
+        derived from
+        <a href="https://wordnet.princeton.edu/" rel="noopener">Princeton WordNet</a>.
+        Word Nerd works offline.
+      </p>
+    </footer>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>

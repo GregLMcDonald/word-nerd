@@ -1,0 +1,603 @@
+/* =========================================================================
+   Word Nerd — styles.css
+   Light + dark themes via [data-theme] on <html> and CSS custom properties.
+   Accessibility is the primary design goal: AA contrast in both themes,
+   comfortable typography, visible focus, reduced-motion support.
+   ========================================================================= */
+
+/* ----- Theme tokens ----------------------------------------------------- */
+:root {
+  /* Typographic + layout scale (theme-independent). */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
+  --measure: 65ch; /* max readable line length */
+  --radius: 10px;
+  --radius-sm: 6px;
+  --space: 1rem;
+  --transition: 160ms ease;
+}
+
+/* Light theme (default). All pairings meet WCAG 2.1 AA. */
+[data-theme="light"] {
+  --bg: #ffffff;
+  --surface: #f4f6fb;
+  --surface-2: #e8edf6;
+  --text: #18222f; /* ~13:1 on --bg */
+  --text-muted: #4b5563; /* ~7:1 on --bg */
+  --border: #cbd5e1;
+  --accent: #1d4ed8; /* blue-700: ~6.3:1 on white */
+  --accent-contrast: #ffffff;
+  --accent-soft: #dbe5fb;
+  --focus: #1d4ed8;
+  --danger: #b42318;
+  --warn: #92400e;
+  --good: #166534;
+  --easy: #1d4ed8;
+  --shadow: 0 1px 3px rgba(15, 23, 42, 0.12), 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+
+/* Dark theme. */
+[data-theme="dark"] {
+  --bg: #0b1120;
+  --surface: #131c31;
+  --surface-2: #1e2942;
+  --text: #eef2f9; /* ~15:1 on --bg */
+  --text-muted: #a8b4cb; /* ~7:1 on --bg */
+  --border: #2b3a55;
+  --accent: #7aa7ff; /* light blue: ~7:1 on --bg */
+  --accent-contrast: #06122b;
+  --accent-soft: #1b2b4d;
+  --focus: #93b4ff;
+  --danger: #ff9a8d;
+  --warn: #fbbf6b;
+  --good: #6ee79e;
+  --easy: #7aa7ff;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+/* ----- Base ------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* The `hidden` attribute must always win, even on elements that set an explicit
+   `display` (e.g. .due-badge, #rating). Without this, those would stay visible. */
+[hidden] {
+  display: none !important;
+}
+
+html {
+  font-size: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-sans);
+  font-size: 1.0625rem; /* ~17px */
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+}
+
+a {
+  color: var(--accent);
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+}
+
+/* Visible focus everywhere; never removed without replacement. */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -3rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  transition: top var(--transition);
+}
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+/* ----- Header & nav ----------------------------------------------------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.site-header__inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0.5rem var(--space);
+  display: flex;
+  align-items: center;
+  gap: var(--space);
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: var(--text);
+  text-decoration: none;
+}
+.brand__icon {
+  border-radius: 7px;
+  display: block;
+}
+
+.main-nav {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+
+.main-nav__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.main-nav__link:hover {
+  background: var(--surface-2);
+}
+.main-nav__link[aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.due-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+}
+.theme-toggle:hover {
+  background: var(--surface-2);
+}
+/* Show the icon that represents the theme you'd switch TO. */
+.icon--moon {
+  display: none;
+}
+[data-theme="dark"] .icon--sun {
+  display: none;
+}
+[data-theme="dark"] .icon--moon {
+  display: inline;
+}
+
+/* ----- Icons ------------------------------------------------------------ */
+.icon {
+  width: 1.4em;
+  height: 1.4em;
+  fill: currentColor;
+  flex: none;
+}
+
+/* ----- Main layout ------------------------------------------------------ */
+main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: calc(var(--space) * 1.5) var(--space);
+}
+main:focus {
+  outline: none;
+}
+
+.view__title {
+  font-size: 1.7rem;
+  margin: 0 0 1rem;
+}
+
+.loading {
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  padding: 2rem 0;
+}
+
+.empty {
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+}
+
+/* ----- Search ----------------------------------------------------------- */
+.search__label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+
+.search__field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.25rem 0.75rem;
+}
+.search__field:focus-within {
+  border-color: var(--accent);
+}
+.search__icon {
+  color: var(--text-muted);
+}
+.search__input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 1.2rem;
+  padding: 0.6rem 0;
+}
+.search__input:focus {
+  outline: none;
+}
+.search__input::placeholder {
+  color: var(--text-muted);
+}
+
+.result-status {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  min-height: 1.4em;
+  margin: 0.75rem 0;
+}
+
+/* ----- Definitions ------------------------------------------------------ */
+.definition__word {
+  font-size: 2rem;
+  margin: 0 0 0.25rem;
+}
+
+.definition__defs {
+  margin: 1rem 0 0;
+  padding-left: 1.5rem;
+}
+.definition__defs li {
+  margin-bottom: 0.6rem;
+}
+.pos {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-style: italic;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 999px;
+  padding: 0.05rem 0.55rem;
+  margin-right: 0.4rem;
+  vertical-align: baseline;
+}
+
+.match-list {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+}
+.match-list__heading {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  margin: 0 0 0.5rem;
+}
+.match-list__item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.6rem;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+.match-list__item:hover {
+  background: var(--surface-2);
+}
+.match-list__word {
+  font-weight: 600;
+}
+.match-list__snippet {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.match-list__tier {
+  margin-left: auto;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* ----- Buttons ---------------------------------------------------------- */
+.btn {
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  padding: 0.55rem 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.btn:hover {
+  background: var(--surface-2);
+}
+.btn--primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+}
+.btn--primary:hover {
+  filter: brightness(0.95);
+  background: var(--accent);
+}
+.btn[disabled] {
+  opacity: 0.6;
+  cursor: default;
+}
+.btn--small {
+  padding: 0.35rem 0.6rem;
+  font-size: 0.9rem;
+}
+
+kbd {
+  font-family: var(--font-sans);
+  font-size: 0.78em;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  padding: 0 0.3em;
+  opacity: 0.75;
+}
+
+.add-card {
+  margin-top: 1rem;
+}
+.add-card[data-saved="true"] {
+  color: var(--good);
+  border-color: var(--good);
+}
+
+/* ----- Flashcards list -------------------------------------------------- */
+.cards-summary {
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+.cards-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.card-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem;
+}
+.card-item__head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+.card-item__word {
+  font-size: 1.25rem;
+  margin: 0;
+}
+.card-item__meta {
+  margin-left: auto;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.card-item__defs {
+  margin: 0.5rem 0 0;
+  padding-left: 1.3rem;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+.card-item__defs li {
+  margin-bottom: 0.2rem;
+}
+
+/* ----- Review ----------------------------------------------------------- */
+.review__progress {
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.5rem;
+  text-align: center;
+}
+.card__hint {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin: 0 0 0.5rem;
+}
+.card__word {
+  font-size: 2.4rem;
+  margin: 0.25rem 0 1rem;
+  word-break: break-word;
+}
+.card__answer {
+  text-align: left;
+  border-top: 1px solid var(--border);
+  padding-top: 1rem;
+  margin-bottom: 1.25rem;
+}
+.card__answer ol {
+  margin: 0;
+  padding-left: 1.5rem;
+}
+.card__answer li {
+  margin-bottom: 0.5rem;
+}
+.card__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+}
+.rating {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  width: 100%;
+}
+.rating__btn {
+  flex-direction: column;
+  gap: 0.15rem;
+  justify-content: center;
+}
+.rating__again {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.rating__hard {
+  border-color: var(--warn);
+  color: var(--warn);
+}
+.rating__good {
+  border-color: var(--good);
+  color: var(--good);
+}
+.rating__easy {
+  border-color: var(--easy);
+  color: var(--easy);
+}
+.rating__btn:hover {
+  background: var(--surface-2);
+}
+
+/* ----- Footer ----------------------------------------------------------- */
+.site-footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  text-align: center;
+  padding: 1.25rem var(--space);
+}
+.site-footer a {
+  color: var(--accent);
+}
+
+/* ----- Responsive ------------------------------------------------------- */
+@media (max-width: 520px) {
+  .brand__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .main-nav__link span:not(.due-badge) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .rating {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ----- Reduced motion --------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
